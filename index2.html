@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>齐颜颜公主21岁生日快乐</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+            /* 核心修改：梦幻渐变背景 + 动态流动效果 */
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+            overflow: hidden;
+            cursor: pointer;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 1s ease;
+        }
+
+        /* 点击后切换的背景（更暖的渐变） */
+        body.active {
+            background: linear-gradient(120deg, #ffe5ec 0%, #fff1f7 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+        }
+
+        .click-instruction {
+            text-align: center;
+            color: #e63946; /* 更柔和的红色系 */
+            z-index: 100;
+            animation: pulse 2s infinite;
+        }
+
+        .click-instruction h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .click-instruction p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .click-instruction i {
+            font-size: 4rem;
+            color: #e63946;
+            animation: bounce 1.5s infinite;
+        }
+
+        .note {
+            position: absolute;
+            width: 280px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform-origin: center;
+            opacity: 0;
+            transition: transform 0.5s, opacity 0.5s;
+            z-index: 10;
+            cursor: default;
+            backdrop-filter: blur(5px); /* 新增：便签轻微毛玻璃效果 */
+        }
+
+        .note-content {
+            background-color: rgba(255, 255, 255, 0.95); /* 半透明白色，更通透 */
+            border-radius: 8px 8px 0 0;
+            padding: 20px;
+            min-height: 180px;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 照片样式，尺寸适配便签框 + 懒加载优化 */
+        .note-photo {
+            width: 100%;
+            height: 120px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid #f8f9fa;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            /* 图片加载过渡，减少卡顿感 */
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+        /* 图片加载完成后显示 */
+        .note-photo.loaded {
+            opacity: 1;
+        }
+
+        .note-bottom {
+            height: 25px;
+            background-color: #e63946; /* 匹配主题色 */
+            border-radius: 0 0 8px 8px;
+            position: relative;
+        }
+
+        .note-bottom::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            background-color: #e63946;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .final-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff87ab 100%); /* 渐变文字背景 */
+            color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 3.5rem;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(230, 57, 70, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            border: 8px solid rgba(255, 255, 255, 0.8);
+            text-shadow: 3px 3px 0 rgba(214, 40, 40, 0.5);
+            font-weight: bold;
+            max-width: 90%;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff9900;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            color: #e63946; /* 统一主题色 */
+            font-size: 24px;
+            opacity: 0;
+            z-index: 2;
+            animation: floatUp 4s linear forwards;
+        }
+
+        .counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 1.5rem;
+            color: #e63946;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            z-index: 100;
+            display: none;
+        }
+
+        /* 音频控制样式优化 */
+        .audio-player {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 99;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+            filter: hue-rotate(340deg); /* 音频控件匹配主题色 */
+            /* 适配手机宽度 */
+            width: calc(100% - 160px);
+            max-width: 300px;
+        }
+        .audio-player:hover {
+            opacity: 1;
+        }
+
+        /* 新增：背景渐变流动动画 */
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes noteAppear {
+            0% {
+                transform: translateY(100px) rotate(-10deg) scale(0.5);
+                opacity: 0;
+            }
+            70% {
+                transform: translateY(-10px) rotate(5deg) scale(1.05);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) rotate(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes finalMessageAppear {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            80% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fireworkExplode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* 响应式设计优化 */
+        @media (max-width: 768px) {
+            .click-instruction h1 {
+                font-size: 2.5rem;
+            }
+
+            .final-message {
+                font-size: 2.5rem;
+                padding: 30px 40px;
+            }
+
+            .note {
+                width: 220px;
+            }
+            .note-photo {
+                height: 100px;
+            }
+            /* 手机端音频控件占比更大 */
+            .audio-player {
+                width: calc(100% - 40px);
+                max-width: none;
+            }
+            .counter {
+                font-size: 1.2rem;
+                padding: 8px 15px;
+                bottom: 70px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="click-instruction">
+    <h1>齐颜颜公主21岁生日快乐</h1>
+    <p>点击屏幕，开启祝福</p>
+    <i class="fas fa-heart"></i>
+</div>
+
+<!-- 音频播放器：优化流式播放 + 压缩版音频 + CDN加速（需替换你的CDN地址） -->
+<audio class="audio-player" id="birthdayMusic" loop controls preload="metadata">
+    <!-- 优先加载压缩后的MP3（体积最小） -->
+    <source src="dear_compressed.mp3" type="audio/mpeg">
+    <!-- 备用：压缩后的M4A -->
+    <source src="dear_compressed.m4a" type="audio/mp4">
+    <!-- 兜底：原文件（仅当压缩版加载失败时） -->
+    <source src="dear.mp4.m4a" type="audio/mp4">
+    你的浏览器不支持音频播放，请点击<a href="dear_compressed.mp3">这里</a>下载音频。
+</audio>
+
+<div class="counter">已弹出祝福: <span id="count">0</span>/50</div>
+
+<div class="final-message">祝齐颜颜公主21岁生日快乐</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const body = document.body;
+        const instruction = document.querySelector('.click-instruction');
+        const counter = document.querySelector('.counter');
+        const countElement = document.getElementById('count');
+        const finalMessage = document.querySelector('.final-message');
+        const birthdayMusic = document.getElementById('birthdayMusic');
+
+        // 生日祝福语数组
+        const blessings = [
+            "祝你生日快乐，生日快乐送给你",
+            "平步青云就是你，你的名声传遍万里",
+            "花开花落为你许此生定要犹如骄阳",
+            "事业一步一步强，从此的你不再迷茫",
+            "往后余生必辉煌。祝你以后一路长虹",
+            "未来道路破苍穹。今日的你与众不同",
+            "初看云雾，见彩虹飘飘",
+            "长发随风而起，犹如九天的仙女",
+            "独自弹奏弦情美曲。生日快乐，送给你",
+            "生日快乐，爱自己，宠自己，好好吃饭",
+            "愿所求皆所愿，好好爱自己",
+            "天冷了，生日也是暖暖的",
+            "今天我想你了，祝你幸福，天天开心",
+            "身体健康万事如意心想事成",
+            "一直这样漂亮下去了",
+            "愿你每一岁都奔走在自己的热爱里",
+            "愿你眼中总有光芒，活成你想要的模样",
+            "愿你的21岁，是星辰大海的开始",
+            "愿你被世界温柔以待，愿所有美好如期而至",
+            "愿你永远保持那份纯真与善良",
+            "愿你的人生如夏花般绚烂",
+            "愿你的未来比星空更璀璨",
+            "愿你的每一天都充满阳光和欢笑",
+            "愿你的每一个梦想都能照进现实",
+            "愿你无忧无虑，快乐常伴",
+            "愿你的生活如诗如画，精彩纷呈",
+            "愿你永远年轻，永远热泪盈眶",
+            "愿你的世界永远充满爱和温暖",
+            "愿你成为自己的太阳，无需凭借谁的光",
+            "愿你的21岁，是人生新篇章的开始",
+            "愿你所到之处，遍地阳光",
+            "愿你梦的远方，温暖为向",
+            "愿你所求皆如愿，所行化坦途",
+            "愿你永远被爱包围，永远幸福",
+            "愿你的人生之路越走越宽广",
+            "愿你的每一天都比昨天更美好",
+            "愿你的笑容永远如阳光般灿烂",
+            "愿你的心中永远充满希望和梦想",
+            "愿你的生活甜如蜜，美如画",
+            "愿你的人生充满惊喜和奇迹",
+            "愿你的青春永不散场",
+            "愿你的未来光明璀璨",
+            "愿你的每一天都值得被珍藏",
+            "愿你的21岁，开启人生最美的旅程",
+            "愿你永远自信，永远美丽",
+            "愿你的人生如彩虹般绚丽多彩",
+            "愿你的心中永远有诗和远方",
+            "愿你的世界永远春暖花开",
+            "愿你的人生充满爱、喜悦与和平",
+            "愿你成为更好的自己，遇见更好的未来"
+        ];
+
+        // 照片地址数组（补充缺失的xufeng30.jpg）
+        const photoUrls = [
+            "xufeng1.jpg",  "xufeng2.jpg",  "xufeng3.jpg",  "xufeng4.jpg",  "xufeng5.jpg",
+            "xufeng6.jpg",  "xufeng7.jpg",  "xufeng8.jpg",  "xufeng9.jpg",  "xufeng10.jpg",
+            "xufeng11.jpg", "xufeng12.jpg", "xufeng13.jpg", "xufeng14.jpg", "xufeng15.jpg",
+            "xufeng16.jpg", "xufeng17.jpg", "xufeng18.jpg", "xufeng19.jpg", "xufeng20.jpg",
+            "xufeng21.jpg", "xufeng22.jpg", "xufeng23.jpg", "xufeng24.jpg", "xufeng25.jpg",
+            "xufeng26.jpg", "xufeng27.jpg", "xufeng28.jpg", "xufeng29.jpg", "xufeng30.jpg",
+            "xufeng31.jpg", "xufeng32.jpg", "xufeng33.jpg", "xufeng34.jpg", "xufeng35.jpg"
+        ];
+
+        // 统一主题色数组（更协调的配色）
+        const colors = [
+            "#e63946", "#ff7f50", "#ffb703", "#4ade80",
+            "#38bdf8", "#818cf8", "#c084fc", "#f472b6",
+            "#fb923c", "#a78bfa", "#60a5fa", "#f43f5e"
+        ];
+
+        let noteCount = 0;
+        let notesCreated = 0;
+        let animationStarted = false;
+
+        // 预加载图片（解决图片加载慢、卡顿）
+        function preloadImages() {
+            photoUrls.forEach(url => {
+                const img = new Image();
+                img.src = url;
+                // 图片加载失败时用占位图
+                img.onerror = function() {
+                    this.src = `https://picsum.photos/240/120?random=${url}`;
+                };
+            });
+        }
+        // 页面加载时就预加载图片
+        preloadImages();
+
+        // 创建心形漂浮动画
+        function createHearts() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.innerHTML = '<i class="fas fa-heart"></i>';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+
+                    document.body.appendChild(heart);
+
+                    // 移除心形元素
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 4000);
+                }, i * 100);
+            }
+        }
+
+        // 创建烟花效果
+        function createFirework(x, y) {
+            const particles = 60;
+            for (let i = 0; i < particles; i++) {
+                const firework = document.createElement('div');
+                firework.classList.add('firework');
+
+                // 随机颜色
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+                // 随机大小
+                const size = Math.random() * 6 + 3;
+                firework.style.width = size + 'px';
+                firework.style.height = size + 'px';
+
+                // 初始位置
+                firework.style.left = x + 'px';
+                firework.style.top = y + 'px';
+
+                // 随机方向
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 200 + 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                firework.style.setProperty('--tx', tx + 'px');
+                firework.style.setProperty('--ty', ty + 'px');
+
+                firework.style.animation = `fireworkExplode 1s forwards`;
+
+                document.body.appendChild(firework);
+
+                // 移除烟花元素
+                setTimeout(() => {
+                    firework.remove();
+                }, 1000);
+            }
+        }
+
+        // 创建生日便签
+        function createNote() {
+            if (notesCreated >= 50) return;
+
+            notesCreated++;
+            countElement.textContent = notesCreated;
+
+            // 创建便签元素
+            const note = document.createElement('div');
+            note.classList.add('note');
+
+            // 随机位置（适配手机屏幕，避免超出）
+            const x = Math.random() * (window.innerWidth - note.offsetWidth || 280);
+            const y = Math.random() * (window.innerHeight - note.offsetHeight || 250);
+
+            // 随机旋转角度
+            const rotation = Math.random() * 30 - 15;
+
+            // 随机颜色
+            const color = colors[Math.floor(Math.random() * colors.length)];
+
+            // 设置便签样式
+            note.style.left = x + 'px';
+            note.style.top = y + 'px';
+            note.style.border = `3px solid ${color}`;
+            note.style.boxShadow = `0 10px 25px ${color}20`; // 半透明阴影更柔和
+
+            // 创建便签内容
+            const noteContent = document.createElement('div');
+            noteContent.classList.add('note-content');
+
+            // 随机选择一张照片
+            const photoIndex = Math.floor(Math.random() * photoUrls.length);
+            const photo = document.createElement('img');
+            photo.classList.add('note-photo');
+            photo.src = photoUrls[photoIndex];
+            photo.alt = "生日纪念照片";
+            // 照片加载优化：加载完成后显示，失败用占位图
+            photo.onload = function() {
+                this.classList.add('loaded');
+            };
+            photo.onerror = function() {
+                this.src = `https://picsum.photos/240/120?random=${photoIndex}`;
+                this.classList.add('loaded');
+            };
+
+            // 随机选择祝福语
+            const blessingIndex = Math.floor(Math.random() * blessings.length);
+            const blessingText = document.createTextNode(blessings[blessingIndex]);
+
+            // 组装便签内容（先照片，后文字）
+            noteContent.appendChild(photo);
+            noteContent.appendChild(blessingText);
+
+            // 创建便签底部
+            const noteBottom = document.createElement('div');
+            noteBottom.classList.add('note-bottom');
+            noteBottom.style.backgroundColor = color;
+
+            // 组装便签
+            note.appendChild(noteContent);
+            note.appendChild(noteBottom);
+
+            // 添加到页面
+            document.body.appendChild(note);
+
+            // 触发动画
+            setTimeout(() => {
+                note.style.animation = `noteAppear 0.8s forwards`;
+                note.style.transform = `rotate(${rotation}deg)`;
+            }, 10);
+
+            // 每创建一个便签，触发一次小烟花
+            setTimeout(() => {
+                createFirework(x + 140, y + 100);
+            }, 500);
+
+            // 创建下一个便签（1秒一个，手机端放缓到1.5秒，避免卡顿）
+            const delay = window.innerWidth <= 768 ? 1500 : 1000;
+            if (notesCreated < 50) {
+                setTimeout(createNote, delay);
+            } else {
+                // 所有便签创建完毕，显示最终消息
+                setTimeout(showFinalMessage, 800);
+            }
+        }
+
+        // 显示最终祝福消息
+        function showFinalMessage() {
+            finalMessage.style.animation = 'finalMessageAppear 1.5s forwards';
+
+            // 触发大量烟花（手机端减少数量，避免卡顿）
+            const fireworkCount = window.innerWidth <= 768 ? 10 : 20;
+            for (let i = 0; i < fireworkCount; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    createFirework(x, y);
+                }, i * 150);
+            }
+
+            // 持续创建心形（手机端减少频率）
+            const heartInterval = window.innerWidth <= 768 ? 3000 : 2000;
+            setInterval(createHearts, heartInterval);
+        }
+
+        // 点击屏幕开始动画
+        body.addEventListener('click', function() {
+            if (animationStarted) return;
+
+            animationStarted = true;
+
+            // 添加active类切换背景
+            body.classList.add('active');
+
+            // 播放背景音乐（兼容手机端交互要求）
+            birthdayMusic.play().catch(err => {
+                console.log("音频自动播放失败，请手动点击播放按钮:", err);
+                // 手机端提示用户手动播放
+                if (window.innerWidth <= 768) {
+                    alert("请手动点击左下角的音频播放按钮开启音乐哦～");
+                }
+            });
+
+            // 隐藏提示
+            instruction.style.opacity = '0';
+            instruction.style.transition = 'opacity 0.5s';
+
+            // 显示计数器
+            counter.style.display = 'block';
+
+            // 开始创建便签
+            setTimeout(createNote, 300);
+
+            // 开始创建心形
+            createHearts();
+        });
+
+        // 初始创建一些小心形（手机端减少数量）
+        const initHeartCount = window.innerWidth <= 768 ? 8 : 15;
+        for (let i = 0; i < initHeartCount; i++) {
+            setTimeout(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '<i class="fas fa-heart"></i>';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                heart.style.animationDelay = Math.random() * 2 + 's';
+
+                document.body.appendChild(heart);
+
+                // 移除心形元素
+                setTimeout(() => {
+                    heart.remove();
+                }, 4000);
+            }, i * 300);
+        }
+    });
+</script>
+</body>
+</html>
